@@ -17,7 +17,7 @@ foreach($locales as $l){
   $f=$N->format($n,$o);$e=$s=='decimal'?Calculator::round($n,3):Calculator::divide(Calculator::round(Calculator::multiply($n,'100'),3),'100');
   $w("$l|N|$s|".(int)$g."|-|-|$n",$f,$N->parse($f,$o),$e);}
  foreach(['standard','accounting'] as $s)foreach(['symbol','code','none'] as $d){
-  foreach($cur as $c){$dg=$cr->get($c==='ZZZ'?'USD':$c,$l)->getDisplayFractionDigits();
+  foreach($cur as $c){if($c!=="ZZZ"&&!array_key_exists($c,$all=$all_[$l]??=$cr->getAll($l))){continue;}$dg=$cr->get($c==='ZZZ'?'USD':$c,$l)->getDisplayFractionDigits();
    foreach($nums as $n){$o=['locale'=>$l,'style'=>$s,'currency_display'=>$d];$f=$C->format($n,$c,$o);$w("$l|C|$s|1|$d|$c|$n",$f,$C->parse($f,$c,$o),Calculator::round($n,$dg));}}
   }
  foreach($cr->getAll($l) as $c=>$x)foreach(['standard','accounting'] as $s)foreach(['1230.99','-1230.99'] as $n){$o=['locale'=>$l,'style'=>$s];$f=$C->format($n,$c,$o);$w("$l|A|$s|1|symbol|$c|$n",$f,$C->parse($f,$c,$o),Calculator::round($n,$x->getDisplayFractionDigits()));}

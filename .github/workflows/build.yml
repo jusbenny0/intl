@@ -22,9 +22,9 @@ jobs:
       - if: always()
         run: |
           cd ../fix; composer install -q --no-interaction; vendor/bin/phpunit 2>&1 | tail -5
-          composer global require -q squizlabs/php_codesniffer:3.13.4; P=$(composer global config bin-dir --absolute 2>/dev/null)/phpcs; F="src/Formatter/FormatterTrait.php tests/Formatter/CurrencyFormatterTest.php tests/Formatter/NumberFormatterTest.php"
+          mkdir ../cs; composer require -q -d ../cs squizlabs/php_codesniffer:3.13.4 || true; P=../cs/vendor/bin/phpcs; F="src/Formatter/FormatterTrait.php tests/Formatter/CurrencyFormatterTest.php tests/Formatter/NumberFormatterTest.php"
           echo PHPCS fix; $P --standard=phpcs.xml $F || true
-          git checkout -q e63f51f -- src; echo TESTS-WITHOUT-FIX; vendor/bin/phpunit 2>&1 | tail -60
+          git checkout -q e63f51f -- src; echo TESTS-WITHOUT-FIX; vendor/bin/phpunit 2>&1 | tail -90 || true
       - if: always()
         run: gzip out/*.jsonl; ls -la out
       - if: always()
