@@ -18,7 +18,7 @@ jobs:
           php rv/fuzz.php ../base out/fb; php rv/fuzz.php ../fix out/ff; php rv/fcmp.php out/fb out/ff > out/fuzz.txt; head -c 20000 out/fuzz.txt
       - if: always()
         run: |
-          for c in 202f 200e 200f 61c; do cp -r ../fix ../ab$c; rm -rf ../ab$c/.git; sed -i "/\"\\\\u{$c}\" => '',/d" ../ab$c/src/Formatter/FormatterTrait.php; echo "ablate $c: $(diff ../fix/src/Formatter/FormatterTrait.php ../ab$c/src/Formatter/FormatterTrait.php | grep -c '^<')"; php rv/matrix.php ../ab$c out/ab; php rv/cmp.php out/ab out/fix.jsonl > out/ab$c.txt; grep -E '^[NCA] ' out/ab$c.txt | grep -- '->' ; done; rm -f out/ab
+          for c in 202f 200e 200f 61c; do cp -r ../fix ../ab$c; rm -rf ../ab$c/.git; sed -i "/\"\\\\u{$c}\" => '',/d" ../ab$c/src/Formatter/FormatterTrait.php; echo "ablate $c: $(diff ../fix/src/Formatter/FormatterTrait.php ../ab$c/src/Formatter/FormatterTrait.php | grep -c '^<')"; php rv/matrix.php ../ab$c out/ab; php rv/cmp.php out/ab out/fix.jsonl > out/ab$c.txt; grep -E '^[NCA] .*(false|EXC|WRONG)' out/ab$c.txt || true; done; rm -f out/ab
       - if: always()
         run: |
           cd ../fix; composer install -q --no-interaction; vendor/bin/phpunit 2>&1 | tail -5
